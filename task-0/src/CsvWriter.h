@@ -9,11 +9,16 @@ using namespace std;
 
 class CsvWriter {
 public:
-    CsvWriter(const string& filename);
-    void write(const WordStatistics& statistics) const;
+    CsvWriter(const string& filename, char separator = ',');
+
+    bool open(const string& filename);
+    void close();
+
+    void write(const vector<vector<string>>& rows);
 
 private:
-    string filename;
+    ofstream outputFile;
+    char separator;
 };
 
 #endif //WORD_COUNT_CSVWRITER_H

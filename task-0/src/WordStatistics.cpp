@@ -29,6 +29,13 @@ int WordStatistics::getTotal() const {
     return total;
 }
 
+double WordStatistics::getPercent(const string& word) const {
+    if (total == 0) {
+        return 0.0;
+    }
+    return 100.0 * getCount(word) / total;
+}
+
 vector<pair<string, int>> WordStatistics::getSortedWords() const {
     vector<pair<string, int>> result(counts.begin(), counts.end());
     sort(result.begin(), result.end(), compareWords);

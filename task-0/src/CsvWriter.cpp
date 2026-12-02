@@ -3,21 +3,40 @@
 #include <iomanip>
 #include <iostream>
 
-CsvWriter::CsvWriter(const string& name) {
-    filename = name;
+CsvWriter::CsvWriter(const string& filename, char separator) {
+    this->separator = separator;
+    open(filename);
 }
 
-void CsvWriter::write(const WordStatistics& statistics) const {
-    ofstream outputFile(filename);
+bool CsvWriter::open(const string& filename) {
+    close();
+    outputFile.open(filename);
     if (!outputFile.is_open()) {
         cerr << "error: can not open " << filename << endl;
+        return false;
+    }
+    return true;
+}
+
+void CsvWriter::close() {
+    if (outputFile.is_open()) {
+        outputFile.close();
+    }
+}
+
+void CsvWriter::write(const vector<vector<string>>& rows) {
+    if (!outputFile.is_open()) {
+        cerr << "error: can not open " << endl;
         return;
     }
 
-    int total = statistics.getTotal();
-    outputFile << fixed << setprecision(2);
-    for (const auto& item : statistics.getSortedWords()) {
-        double percent = 100.0 * item.second / total;
-        outputFile << item.first << "," << item.second << "," << percent << "\n";
+    for (const auto& row : rows) {
+        for (size_t i = 0; i < row.size(); i++) {
+            outputFile << row[i];
+            if (i + 1 < row.size()) {
+                outputFile << separator;
+            }
+        }
+        outputFile << "\n";
     }
 }

@@ -13,6 +13,7 @@ public:
     void addWords(const list<string>& words);
     int getCount(const string& word) const;
     int getTotal() const;
+    double getPercent(const string& word) const;
     vector<pair<string, int>> getSortedWords() const;
 
 private:

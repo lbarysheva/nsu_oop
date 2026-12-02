@@ -21,9 +21,16 @@ int main(int argc, char** argv) {
     while (reader.hasNext()) {
         statistics.addWords(parser.splitIntoWords(reader.next()));
     }
+    reader.close();
+    
+    vector<vector<string>> rows;
+    for (const auto& item : statistics.getSortedWords()) {
+        rows.push_back({item.first, to_string(item.second), to_string(statistics.getPercent(item.first))});
+    }
 
     CsvWriter writer(argv[2]);
-    writer.write(statistics);
+    writer.write(rows);
+    writer.close();
     return 0;
 }
 

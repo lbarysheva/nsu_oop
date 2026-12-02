@@ -12,6 +12,9 @@ public:
     bool hasNext();
     string next();
 
+    bool open(const string& filename);
+    void close();
+
 private:
     ifstream inputFile;
 };
