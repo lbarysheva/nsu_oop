@@ -1,0 +1,133 @@
+#include "BitArray.h"
+#include <algorithm>
+#include <climits>
+#include <stdexcept>
+
+namespace {
+    const int WORD_BITS = sizeof(unsigned long) * CHAR_BIT;
+}
+
+BitArray::BitArray() : size_(0) {}
+
+BitArray::~BitArray() = default;
+
+int BitArray::words_for(int bits){
+    return bits / WORD_BITS + (bits % WORD_BITS != 0 ? 1 : 0);
+}
+
+void BitArray::clear_tail(){
+    int used = size_ % WORD_BITS;
+    if (used != 0) {
+        data_.back() &= (1UL << used) - 1;
+    }
+}
+
+void BitArray::check_index(int i) const{
+    if (i < 0 || i >= size_) {
+        throw std::out_of_range("BitArray index out of range");
+    }
+}
+
+BitArray::BitArray(int num_bits, unsigned long value) : BitArray() {
+    if (num_bits < 0) {
+        throw std::invalid_argument("BitArray negative size");
+    }
+    data_.resize(words_for(num_bits), 0UL);
+    size_ = num_bits;
+    if (num_bits > 0) {
+        data_[0] = value;
+        clear_tail();
+    }
+}
+
+void BitArray::resize(int num_bits, bool value) {
+    if (num_bits < 0) {
+        throw std::invalid_argument("BitArray negative size");
+    }
+    data_.resize(words_for(num_bits), 0UL);
+    int old_size = size_;
+    size_ = num_bits;
+    for (int i = old_size; i < num_bits; ++i) {
+        set(i, value);
+    }
+    clear_tail();
+}
+
+void BitArray::clear(){
+    data_.clear();
+    size_ = 0;
+}
+
+bool BitArray::empty() const{
+    return size_ == 0;
+}
+
+bool BitArray::any() const{
+    for (int i = 0; i < words_for(size_); ++i) {
+        if (data_[i] != 0) {
+            return true;
+        }
+    }
+    return false;
+}
+
+bool BitArray::none() const{
+    return !any();
+}
+
+BitArray& BitArray::set(int n, bool val) {
+    check_index(n);
+    unsigned long mask = 1UL << (n % WORD_BITS);
+    if (val) {
+        data_[n / WORD_BITS] |= mask;
+    }
+    else {
+        data_[n / WORD_BITS] &= ~mask;
+    }
+    return *this;
+}
+
+BitArray& BitArray::set() {
+    std::fill(data_.begin(), data_.end(), ~0UL);
+    clear_tail();
+    return *this;
+}
+
+BitArray& BitArray::reset(int n) {
+    return set(n, false);
+}
+
+BitArray& BitArray::reset(){
+    std::fill(data_.begin(), data_.end(), 0UL);
+    return *this;
+}
+
+void BitArray::push_back(bool bit){
+    if (size_ == INT_MAX) {
+        throw std::length_error("BitArray: too large");
+    }
+    if (size_ % WORD_BITS == 0) {
+        data_.push_back(0UL);
+    }
+    ++size_;
+    set(size_ - 1, bit);
+}
+
+int BitArray::count() const{
+    int total = 0;
+    for (int i = 0; i < size_; ++i) {
+        if ((*this)[i]) {
+            ++total;
+        }
+    }
+    return total;
+}
+
+int BitArray::size() const{
+    return size_;
+}
+
+bool BitArray::operator[](int i) const{
+    check_index(i);
+    return (data_[i / WORD_BITS] >> (i % WORD_BITS)) & 1UL;
+}
