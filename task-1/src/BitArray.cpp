@@ -223,3 +223,23 @@ BitArray& BitArray::operator^=(const BitArray& b){
     }
     return *this;
 }
+
+BitArray& BitArray::operator<<=(int n){
+    if (n < 0) {
+        throw std::invalid_argument("BitArray negative shift");
+    }
+    for (int i = size_ - 1; i >= 0; --i) {
+        set(i, i >= n && (*this)[i - n]);
+    }
+    return *this;
+}
+
+BitArray& BitArray::operator>>=(int n){
+    if (n < 0) {
+        throw std::invalid_argument("BitArray negative shift");
+    }
+    for (int i = 0; i < size_; ++i) {
+        set(i, n < size_ - i && (*this)[i + n]);
+    }
+    return *this;
+}
