@@ -74,8 +74,9 @@ public:
   //Возвращает строковое представление массива.
   std::string to_string() const;
 private:
-    std::vector<unsigned long> data_; // words holding the bits
-    int size_;                        // number of bits in use
+    void check_same_size(const BitArray& b) const;
+    std::vector<unsigned long> data_;
+    int size_;
 
     static int words_for(int bits);
     void check_index(int i) const;

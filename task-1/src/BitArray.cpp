@@ -4,12 +4,14 @@
 #include <stdexcept>
 
 namespace {
-    const int WORD_BITS = sizeof(unsigned long) * CHAR_BIT;
+    const int WORD_BITS = sizeof(unsigned long) * 8;
 }
 
 BitArray::BitArray() : size_(0) {}
 
 BitArray::~BitArray() = default;
+
+BitArray::BitArray(const BitArray& b) : data_(b.data_), size_(b.size_) {}
 
 int BitArray::words_for(int bits){
     return bits / WORD_BITS + (bits % WORD_BITS != 0 ? 1 : 0);
@@ -113,6 +115,23 @@ void BitArray::push_back(bool bit){
     set(size_ - 1, bit);
 }
 
+void BitArray::swap(BitArray& b){
+    data_.swap(b.data_);
+    std::swap(size_, b.size_);
+}
+
+BitArray BitArray::operator<<(int n) const{
+    BitArray result(*this);
+    result <<= n;
+    return result;
+}
+
+BitArray BitArray::operator>>(int n) const{
+    BitArray result(*this);
+    result >>= n;
+    return result;
+}
+
 int BitArray::count() const{
     int total = 0;
     for (int i = 0; i < size_; ++i) {
@@ -130,4 +149,77 @@ int BitArray::size() const{
 bool BitArray::operator[](int i) const{
     check_index(i);
     return (data_[i / WORD_BITS] >> (i % WORD_BITS)) & 1UL;
+}
+
+bool operator==(const BitArray& a, const BitArray& b){
+    if (a.size() != b.size()) {
+        return false;
+    }
+    for (int i = 0; i < a.size(); ++i) {
+        if (a[i] != b[i]) {
+            return false;
+        }
+    }
+    return true;
+}
+
+BitArray BitArray::operator~() const{
+    BitArray result(*this);
+    for (int i = 0; i < words_for(size_); ++i) {
+        result.data_[i] = ~result.data_[i];
+    }
+    result.clear_tail();
+    return result;
+}
+
+BitArray operator^(const BitArray& b1, const BitArray& b2){
+    BitArray result(b1);
+    result ^= b2;
+    return result;
+}
+
+BitArray operator&(const BitArray& b1, const BitArray& b2){
+    BitArray result(b1);
+    result &= b2;
+    return result;
+}
+
+bool operator!=(const BitArray& a, const BitArray& b){
+    return !(a == b);
+}
+
+BitArray operator|(const BitArray& b1, const BitArray& b2){
+    BitArray result(b1);
+    result |= b2;
+    return result;
+}
+
+void BitArray::check_same_size(const BitArray& b) const{
+    if (size_ != b.size_) {
+        throw std::invalid_argument("BitArray: sizes differ");
+    }
+}
+
+BitArray& BitArray::operator&=(const BitArray& b){
+    check_same_size(b);
+    for (int i = 0; i < words_for(size_); ++i) {
+        data_[i] &= b.data_[i];
+    }
+    return *this;
+}
+
+BitArray& BitArray::operator|=(const BitArray& b){
+    check_same_size(b);
+    for (int i = 0; i < words_for(size_); ++i) {
+        data_[i] |= b.data_[i];
+    }
+    return *this;
+}
+
+BitArray& BitArray::operator^=(const BitArray& b){
+    check_same_size(b);
+    for (int i = 0; i < words_for(size_); ++i) {
+        data_[i] ^= b.data_[i];
+    }
+    return *this;
 }
