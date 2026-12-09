@@ -5,8 +5,8 @@ set(CMAKE_CXX_STANDARD 11)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 add_executable(bit_array
-        src/BItArray.cpp
-        src/BItArray.h
+        src/BitArray.cpp
+        src/BitArray.h
         src/main.cpp
 )
 
@@ -17,6 +17,10 @@ FetchContent_Declare(
         DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(googletest)
+
+add_executable(tests test/tests.cpp src/BitArray.cpp)
+target_include_directories(tests PRIVATE src)
+target_link_libraries(tests gtest_main)
 
 enable_testing()
 

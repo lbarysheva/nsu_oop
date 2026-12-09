@@ -200,6 +200,25 @@ void BitArray::check_same_size(const BitArray& b) const{
     }
 }
 
+BitArray& BitArray::operator=(const BitArray& b){
+    BitArray copy(b);
+    swap(copy);
+    return *this;
+}
+
+std::string BitArray::to_string() const{
+    std::string text;
+    for (int i = size_ - 1; i >= 0; --i) {
+        if ((*this)[i]){
+            text += '1';
+        }
+        else{
+            text += '0';
+        }
+    }
+    return text;
+}
+
 BitArray& BitArray::operator&=(const BitArray& b){
     check_same_size(b);
     for (int i = 0; i < words_for(size_); ++i) {
@@ -242,4 +261,27 @@ BitArray& BitArray::operator>>=(int n){
         set(i, n < size_ - i && (*this)[i + n]);
     }
     return *this;
+}
+
+BitArray::reference::reference(BitArray& bitarray, int index) : bitarray_(bitarray), index_(index) {}
+
+BitArray::reference& BitArray::reference::operator=(bool x){
+    bitarray_.set(index_, x);
+    return *this;
+}
+
+BitArray::reference& BitArray::reference::operator=(const reference& x){
+    bool value = x;
+    bitarray_.set(index_, value);
+    return *this;
+}
+
+BitArray::reference::operator bool() const{
+    const BitArray& constArray = bitarray_;
+    return constArray[index_];
+}
+
+BitArray::reference BitArray::operator[](int i){
+    check_index(i);
+    return reference(*this, i);
 }

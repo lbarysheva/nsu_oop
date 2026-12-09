@@ -66,7 +66,21 @@ public:
 
 
   //Возвращает значение бита по индексу i.
-  bool operator[](int i) const;
+  class reference
+    {
+    public:
+        reference(BitArray& bitarray, int index);
+        reference& operator=(bool x);
+        reference& operator=(const reference& x);
+        operator bool() const;
+
+    private:
+        BitArray& bitarray_;
+        int index_;
+    };
+
+    reference operator[](int i);
+    bool operator[](int i) const;
 
   int size() const;
   bool empty() const;
