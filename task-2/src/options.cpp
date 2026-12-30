@@ -2,16 +2,14 @@
 
 #include <iostream>
 
-// переводит текст в число итераций
+#include "parse_number.h"
+
 static int parseIterations(const std::string& text) {
-    bool ok = !text.empty() && text.size() <= 9;
-    for (char c : text) {
-        if (c < '0' || c > '9') ok = false;
+    int count = 0;
+    if (!parseNumber(text, count)) {
+        throw UsageError("число итераций должно быть неотрицательным целым (до 999999999), а получено '" + text + "'");
     }
-    if (!ok) {
-        throw UsageError("число итераций должно быть неотрицательным целым");
-    }
-    return std::stoi(text);
+    return count;
 }
 
 Options parseArguments(int argc, const char* const* argv) {

@@ -1,3 +1,6 @@
+#ifndef LIFE_FILE_H
+#define LIFE_FILE_H
+
 #include <iosfwd>
 #include <stdexcept>
 #include <string>
@@ -24,3 +27,5 @@ LoadedUniverse loadLife(const std::string& path);
 
 void writeLife(std::ostream& out, const Universe& universe);
 void saveLife(const std::string& path, const Universe& universe);
+
+#endif // LIFE_FILE_H

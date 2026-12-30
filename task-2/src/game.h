@@ -1,7 +1,7 @@
 #include <iosfwd>
-#include <string>
 
 #include "universe.h"
+#include "view.h"
 
 class ConsoleGame {
 public:
@@ -12,14 +12,7 @@ public:
     const Universe& universe() const { return universe_; }
 
 private:
-    void printUniverse();
-    void printHelp();
-    void showError(const std::string& message);
-
-    void tick(std::istream& args);
-    void dump(std::istream& args);
-
     Universe universe_;
     std::istream& in_;
-    std::ostream& out_;
+    ConsoleView view_;
 };

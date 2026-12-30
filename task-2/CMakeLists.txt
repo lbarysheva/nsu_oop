@@ -10,7 +10,11 @@ add_library(life_core
         src/universe.cpp
         src/life_file.cpp
         src/game.cpp
-        src/options.cpp)
+        src/options.cpp
+        src/parse_number.cpp
+        src/view.cpp
+        src/commands.cpp
+        src/controller.cpp)
 
 target_compile_options(life_core PRIVATE -Wall -Wextra)
 
